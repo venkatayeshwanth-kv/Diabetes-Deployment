@@ -1,1 +1,65 @@
-{"nbformat":4,"nbformat_minor":0,"metadata":{"colab":{"provenance":[],"authorship_tag":"ABX9TyPF4fxB+PgzpMF/BFZIsM8j"},"kernelspec":{"name":"python3","display_name":"Python 3"},"language_info":{"name":"python"}},"cells":[{"cell_type":"code","execution_count":null,"metadata":{"id":"t3kMXS8larJ1"},"outputs":[],"source":["import streamlit as st\n","import pickle\n","import numpy as np\n","\n","# Load trained model\n","with open(\"logistic_regression_model.pkl\", \"rb\") as file:\n","    model = pickle.load(file)\n","\n","# Page configuration\n","st.set_page_config(page_title=\"Diabetes Prediction\",page_icon=\"🩺\",layout=\"centered\")\n","\n","# Title\n","st.title(\"🩺 Diabetes Prediction using Logistic Regression\")\n","\n","st.write(\n","    \"Enter the patient's information below to predict \"\n","    \"the likelihood of diabetes.\"\n",")\n","\n","# User inputs\n","pregnancies = st.number_input(\"Pregnancies\",min_value=0,max_value=20,value=1)\n","\n","glucose = st.number_input(\"Glucose\",min_value=0,max_value=300,value=120)\n","\n","blood_pressure = st.number_input(\"Blood Pressure\",min_value=0,max_value=200,value=70)\n","\n","skin_thickness = st.number_input(\"Skin Thickness\",min_value=0,max_value=100,value=20)\n","\n","insulin = st.number_input(\"Insulin\",min_value=0,max_value=900,value=80)\n","\n","bmi = st.number_input(\"BMI\",min_value=0.0,max_value=70.0,value=25.0)\n","\n","diabetes_pedigree = st.number_input(\"Diabetes Pedigree Function\",min_value=0.0,max_value=3.0,value=0.47)\n","\n","age = st.number_input(\"Age\",min_value=1,max_value=120,value=30)\n","\n","# Prediction button\n","if st.button(\"Predict Diabetes\"):\n","\n","    # Create input array\n","    input_data = np.array([[\n","        pregnancies,\n","        glucose,\n","        blood_pressure,\n","        skin_thickness,\n","        insulin,\n","        bmi,\n","        diabetes_pedigree,\n","        age\n","    ]])\n","\n","    # Prediction\n","    prediction = model.predict(input_data)[0]\n","\n","    # Prediction probability\n","    probability = model.predict_proba(input_data)[0][1]\n","\n","    # Display result\n","    st.subheader(\"Prediction Result\")\n","\n","    if prediction == 1:\n","        st.error(\"⚠️ Diabetes Detected\")\n","    else:\n","        st.success(\"✅ No Diabetes Detected\")\n","\n","    st.write(\n","        f\"Probability of diabetes: **{probability * 100:.2f}%**\"\n","    )"]}]}
+import pickle
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+# Load trained model
+MODEL_PATH = Path(__file__).resolve().parent / "logistic_regression_model.pkl"
+with MODEL_PATH.open("rb") as file:
+    model = pickle.load(file)
+
+# Page configuration
+st.set_page_config(page_title="Diabetes Prediction", page_icon="🩺", layout="centered")
+
+# Title
+st.title("🩺 Diabetes Prediction using Logistic Regression")
+st.write("Enter the patient's information below to predict the likelihood of diabetes.")
+
+# User inputs
+pregnancies = st.number_input("Pregnancies", min_value=0, max_value=20, value=1)
+glucose = st.number_input("Glucose", min_value=0, max_value=300, value=120)
+blood_pressure = st.number_input("Blood Pressure", min_value=0, max_value=200, value=70)
+skin_thickness = st.number_input("Skin Thickness", min_value=0, max_value=100, value=20)
+insulin = st.number_input("Insulin", min_value=0, max_value=900, value=80)
+bmi = st.number_input("BMI", min_value=0.0, max_value=70.0, value=25.0)
+diabetes_pedigree = st.number_input("Diabetes Pedigree Function", min_value=0.0, max_value=3.0, value=0.47)
+age = st.number_input("Age", min_value=1, max_value=120, value=30)
+
+# Prediction button
+if st.button("Predict Diabetes"):
+    input_data = pd.DataFrame(
+        [
+            [
+                pregnancies,
+                glucose,
+                blood_pressure,
+                skin_thickness,
+                insulin,
+                bmi,
+                diabetes_pedigree,
+                age,
+            ]
+        ],
+        columns=[
+            "Pregnancies",
+            "Glucose",
+            "BloodPressure",
+            "SkinThickness",
+            "Insulin",
+            "BMI",
+            "DiabetesPedigreeFunction",
+            "Age",
+        ],
+    )
+
+    prediction = model.predict(input_data)[0]
+    probability = model.predict_proba(input_data)[0][1]
+
+    st.subheader("Prediction Result")
+    if prediction == 1:
+        st.error("⚠️ Diabetes Detected")
+    else:
+        st.success("✅ No Diabetes Detected")
+
+    st.write(f"Probability of diabetes: **{probability * 100:.2f}%**")
